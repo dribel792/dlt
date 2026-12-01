@@ -121,6 +121,15 @@
   .num-ex{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin:14px 0;font-size:14px}
   .num-ex .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--blue);margin-bottom:6px;display:block}
   td.r,th.r{text-align:right}
+  .product{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--petrol);border-radius:10px;padding:18px 22px;margin:18px 0 8px}
+  .product .k{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--blue)}
+  .product .pn{font-family:var(--font-display);font-size:19px;font-weight:800;color:var(--petrol-deep);margin:3px 0 4px;line-height:1.25}
+  .product .one{font-size:15px;color:#2c3746;margin:0 0 12px}
+  .product dl{display:grid;grid-template-columns:170px 1fr;gap:7px 16px;margin:0;font-size:14px}
+  .product dt{font-weight:800;color:var(--petrol);font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding-top:2px}
+  .product dd{margin:0;color:#2c3746}
+  .product dd.dlt{color:var(--petrol-deep)}
+  @media(max-width:720px){.product dl{grid-template-columns:1fr}.product dt{padding-top:6px}}
 </style>
 </head>
 <body>
@@ -130,9 +139,38 @@
   <div class="eyebrow">DLT Finance · Strategy &amp; Structuring Primer</div>
   <h1>Tokenization and 24/7 markets: which financial products it unlocks</h1>
   <p class="lede">The products in this doc all exist today: lombard loans, securitizations, yield notes, collar loans, event hedges. They work, but they are slow, expensive, locked to one institution and closed at weekends. Tokenization and 24/7 markets don't change what these products pay. They change the plumbing underneath, and for several of them that turns a niche product into a mass-market one. This doc explains what changes, then goes through the products from the largest market to the smallest: for each one, who wants it, why today's version is inefficient, how it works onchain, and who we sell it to.</p>
-  <div class="meta"><span><b>Status</b> Working draft v0.3</span><span><b>Date</b> 18 Nov 2026</span><span><b>Audience</b> Product, trading, partnerships</span></div>
+  <div class="meta"><span><b>Status</b> Working draft v0.4</span><span><b>Date</b> 1 Dec 2026</span><span><b>Audience</b> Product, trading, partnerships</span></div>
 </header>
 
+<h2 id="thesis">The big picture: tokenizing debt, with DLT as the connector</h2>
+<div class="thesis">
+  <div class="k">Products 1–4 are one story</div>
+  <div class="v">They are all about turning debt into tokens: originating loans, slicing them into tranches and getting them into the hands of investors.</div>
+  <ul>
+    <li><strong>Debt is the gap in tokenization.</strong> So far tokenization has mostly meant money (stablecoins), tokenized money-market and T-bill funds, and some equities and gold. Loans and receivables are one of the largest asset classes in finance, yet very little of them is onchain.</li>
+    <li><strong>Tokenized debt moves easily off the balance sheet.</strong> A loan that sits on a ledger stays on the lender's balance sheet until it matures. Once the loan or its tranche is a token, a company or bank can sell it to investors in pieces and on demand. That frees up capital and funding for the next loan, at deal sizes that were never worth securitizing before.</li>
+    <li><strong>DLT's role is to enable and connect, not to build everything.</strong> Each product needs originators, lenders of record, investors, custodians, hedging venues and distributors to work together. DLT sits in the middle with its licensed rails and its relationships. Partners build the platforms: the lending engines, tokenization and waterfall software, and front ends.</li>
+  </ul>
+</div>
+
+<div class="flow">
+  <div class="step"><b>Originate</b>Loans are created: credit lines (§1), collared loans (§4), and receivables from fintechs, card issuers and banks (§2)</div>
+  <div class="arr">→</div>
+  <div class="step"><b>Tokenize &amp; tranche</b>Loans are pooled, tokenized and split into senior, mezzanine and junior slices (§2)</div>
+  <div class="arr">→</div>
+  <div class="step"><b>Distribute</b>Crypto-native investors buy the tokens directly. Institutions buy them in a normal ISIN note (§3)</div>
+  <div class="arr">→</div>
+  <div class="step"><b>Recycle</b>The originator's balance sheet is free again, so it lends again</div>
+</div>
+
+<div class="roles">
+  <div class="card c1"><div class="tag">DLT</div><div class="name">Enables &amp; connects</div><p>Licensed rails: custody, the crypto-securities register, execution and hedging. DLT also structures deals, brings originators and investors together, and runs the market in the tokens.</p></div>
+  <div class="card c2"><div class="tag">Partners</div><div class="name">Build the platforms</div><p>Lending and risk engines, tokenization and waterfall software, SPV administration, partner banks as lender of record, servicers and front ends.</p></div>
+  <div class="card c4"><div class="tag">Clients</div><div class="name">Originate &amp; invest</div><p>Sell-side: banks, fintechs and brokers whose loans have to leave the balance sheet. Buy-side: treasuries, insurers and funds that want the yield.</p></div>
+</div>
+<p class="lede" style="font-size:14px">Product 5 (prediction-market baskets) is not debt. It is a separate event-hedging line that uses the same issuance and market-making rails.</p>
+
+<!-- ============================================================ -->
 <h2 id="why">What tokenization and 24/7 markets actually change</h2>
 <p>A loan, a collar or a tranche pays out the same whether it is recorded on a blockchain or in a bank's core system. What changes is how cheaply, how quickly and how widely it can be produced and traded. Four things:</p>
 <div class="grid2">
@@ -175,6 +213,19 @@
 
 <!-- ============================================================ -->
 <h2 id="s1"><span class="num">1</span>Securities-backed lending: from lombard to a universal credit line</h2>
+
+<div class="product">
+  <span class="k">The product</span>
+  <div class="pn">Universal Credit Line: white-label lending against tokenized assets</div>
+  <p class="one">A credit line against everything a client holds in tokenized form. Brokers, exchanges and banks offer it inside their own apps as "borrow against what you hold".</p>
+  <dl>
+    <dt>Client gets</dt><dd>Cash up to a limit that is valued live, 24/7. The client keeps ownership and can still sell or swap collateral. Margin calls work at weekends too.</dd>
+    <dt>Who sells it</dt><dd>Neobrokers, crypto exchanges and small &amp; private banks, under their own brand</dd>
+    <dt>Partners build</dt><dd>The lending platform: pledge smart contracts, the valuation and margin engine, and an SDK for front ends. A partner bank acts as lender of record.</dd>
+    <dt>DLT's role</dt><dd class="dlt">Connects distributors, the platform, the lender of record and funders. Holds the pledged tokens in custody and executes sell-to-repay and liquidations 24/7. Takes the loan book off the lender's balance sheet as loan tokens and tranches (§2).</dd>
+    <dt>Revenue</dt><dd>Revenue share on the credit line, custody and execution fees, and arranging fees when the loan book is funded</dd>
+  </dl>
+</div>
 
 <h3>Market &amp; demand</h3>
 <p>Borrowing against your investments instead of selling them is one of the largest and lowest-loss lending businesses in finance. US margin debt alone passed $1 trillion in 2025, and European private banks run large lombard books. Demand comes from people and companies who want liquidity without selling. They may not want to trigger tax, give up a position, or wait for cash. Typical uses are buying property, bridging a business payment, or paying taxes.</p>
@@ -225,6 +276,19 @@ The client draws €40k. On Saturday BTC falls 20%: the limit drops by €2k to 
 
 <!-- ============================================================ -->
 <h2 id="s2"><span class="num">2</span>Securitization &amp; tranching: card receivables as the use case</h2>
+
+<div class="product">
+  <span class="k">The product</span>
+  <div class="pn">Tokenized securitization programme: debt off the balance sheet, at small deal sizes</div>
+  <p class="one">A standard, repeatable programme that turns a €10–50m pool of loans or receivables into tokenized senior, mezzanine and junior tranches in weeks rather than months.</p>
+  <dl>
+    <dt>Client gets</dt><dd><strong>Originator:</strong> moves loans off balance sheet and gets funding cheaper than a warehouse line. <strong>Investor:</strong> a tranche with daily loan-level data that can be traded or pledged.</dd>
+    <dt>Who buys it</dt><dd>Sell-side: fintech and BNPL lenders, neobanks, card issuers, small banks. Buy-side: bank treasuries, insurers, credit funds.</dd>
+    <dt>Partners build</dt><dd>Tokenization and waterfall software, SPV administration, data feeds from servicers. Law firms and rating agencies work from reusable templates.</dd>
+    <dt>DLT's role</dt><dd class="dlt">Arranger and connector. Sources originators, structures the deal and brings investors and distributors to the table. Registers the tranches as crypto securities, holds them in custody and runs secondary trading.</dd>
+    <dt>Revenue</dt><dd>Arranging fee per deal, ongoing registry and admin fee, and secondary-trading spread</dd>
+  </dl>
+</div>
 
 <h3>The problem first</h3>
 <p>A card issuer (or any lender) has <strong>$100m of loans</strong> on its balance sheet. It has two problems:</p>
@@ -283,6 +347,20 @@ Card interest and fees ~22% − losses ~4–5% − investor coupons ~5–6% − 
 <!-- ============================================================ -->
 <h2 id="s3"><span class="num">3</span>Bank-ready yield notes: wrapping onchain yield in an ISIN</h2>
 
+<div class="product">
+  <span class="k">The product</span>
+  <div class="pn">Yield note programme: the ISIN channel for tokenized debt</div>
+  <p class="one">A programme of ISIN notes holding senior tranches from §1, §2 and §4. The treasurer gets a normal security in a normal custody account.</p>
+  <dl>
+    <dt>Client gets</dt><dd>T-bill-plus yield on hedged collateral, in a form their investment policy, auditor and custody bank already accept</dd>
+    <dt>Who buys it</dt><dd>Corporate and SME treasurers, small banks for their own investment book, foundations, family offices. Big banks can issue it white-label under their own name.</dd>
+    <dt>Partners build</dt><dd>The issuing SPV, security trustee, paying agent and listing. Distribution banks put it on their shelf.</dd>
+    <dt>DLT's role</dt><dd class="dlt">Picks and structures what goes inside the note and connects the token tranche to the ISIN. Can register the note as an eWpG crypto security and makes the market in it.</dd>
+    <dt>Revenue</dt><dd>Structuring and management fee, and market-making spread</dd>
+    <dt>Note</dt><dd>On its own this is not a product. It is how products 1, 2 and 4 reach institutions that can't hold tokens yet.</dd>
+  </dl>
+</div>
+
 <h3>Market &amp; demand</h3>
 <p>Corporate treasurers, small banks and foundations hold large cash balances and want "T-bills plus a little". Onchain there is attractive, well-secured yield: senior tranches (§2), hedged lending (§4) and tokenized money-market funds.</p>
 
@@ -305,6 +383,19 @@ Card interest and fees ~22% − losses ~4–5% − investor coupons ~5–6% − 
 
 <!-- ============================================================ -->
 <h2 id="s4"><span class="num">4</span>Collared loans (ZiC) on anything that can be locked</h2>
+
+<div class="product">
+  <span class="k">The product</span>
+  <div class="pn">Zero-interest collar loan (ZiC): cash without selling, no liquidation</div>
+  <p class="one">The client locks an asset and gets ~50% of its value in cash at 0% interest, with no liquidation for a fixed term and a floor and cap at maturity. Lenders hold a tokenized note.</p>
+  <dl>
+    <dt>Client gets</dt><dd>Liquidity on a concentrated position (BTC, ETH, tokenized gold, indices and stocks over time) without selling it and without being margin-called in a crash</dd>
+    <dt>Who sells it</dt><dd>Crypto exchanges, neobrokers and private banks, white-label. End clients are HNW individuals, founders and companies holding BTC.</dd>
+    <dt>Partners build</dt><dd>The origination front end at distributors, the collared-lending vault, and option liquidity on the venues</dd>
+    <dt>DLT's role</dt><dd class="dlt">Locks the collateral in custody and runs or sources the collar hedge (options plus 24/7 perps). Issues the lender side as an eWpG note (option A) and connects funds and treasuries as lenders. Senior slices go into §3.</dd>
+    <dt>Revenue</dt><dd>Hedging margin on the collar (the main economics), share of the funding spread, note structuring fee</dd>
+  </dl>
+</div>
 
 <h3>Market &amp; demand</h3>
 <p>Holders of a large single position (founders, early employees, crypto holders, companies with a BTC treasury) want cash <strong>without selling</strong> and <strong>without being liquidated</strong> in a crash. Crypto-backed lending is a market in the tens of billions. For stocks, private banks have sold the same product for decades as "collar loans" or "equity monetisation" (in the US often as a <em>prepaid variable forward</em>).</p>
@@ -352,6 +443,19 @@ Card interest and fees ~22% − losses ~4–5% − investor coupons ~5–6% − 
 <!-- ============================================================ -->
 <h2 id="s5"><span class="num">5</span>Prediction-market baskets</h2>
 <div class="callout green"><span class="k">Decision (Max, 17 Nov 2026)</span>The baskets contain dozens of individually auditable legs, and we market-make them ourselves. Liquidity and market making are not the constraint.</div>
+
+<div class="product">
+  <span class="k">The product</span>
+  <div class="pn">Thematic event certificates: hedge the theme, not the single event</div>
+  <p class="one">One security holding a weighted basket of 10–30 binary legs on a theme, such as tariffs, sanctions or an AI slowdown. It pays out in proportion to how much of the theme comes true.</p>
+  <dl>
+    <dt>Client gets</dt><dd>A defined-cost hedge against political, trade or macro risk. One ISIN, one price, and every leg can be audited.</dd>
+    <dt>Who buys it</dt><dd>Exporting SMEs through their house bank, private banks' product shelves, macro and hedge funds, and banks hedging their own loan book</dd>
+    <dt>Partners build</dt><dd>Prediction-market venues supply the legs. An independent calculation agent confirms outcomes. Distributing banks offer the certificate to their clients.</dd>
+    <dt>DLT's role</dt><dd class="dlt">Designs the baskets, makes the market in them and hedges across venues (per Max's decision). Issues them through the §3 note programme.</dd>
+    <dt>Revenue</dt><dd>Structuring margin, bid/ask spread, hedge P&amp;L</dd>
+  </dl>
+</div>
 
 <h3>Market &amp; demand</h3>
 <p>Companies and investors are exposed to events: tariffs, sanctions, export controls, elections, an AI slowdown. Prediction markets are growing fast and now price thousands of these events. The demand to <em>hedge</em> with them sits mostly with institutions that can't access them.</p>
@@ -413,7 +517,7 @@ A machine builder sells €20m a year into a region. In an escalation scenario t
   <tr><td class="prod">PRIIPs KID</td><td>Key Information Document required for packaged products sold to retail</td></tr>
 </table></div>
 
-<footer class="doc">DLT Finance · Internal working draft · Tokenization &amp; 24/7 markets: products it unlocks — v0.3 · 18 November 2026. Market sizes are indicative; all other numbers are illustrative and show how the structures work, not pricing. Regulatory and tax points marked "verify" are working assumptions, not legal advice.</footer>
+<footer class="doc">DLT Finance · Internal working draft · Tokenization &amp; 24/7 markets: products it unlocks — v0.4 · 1 December 2026. Market sizes are indicative; all other numbers are illustrative and show how the structures work, not pricing. Regulatory and tax points marked "verify" are working assumptions, not legal advice.</footer>
 
 </div>
 </body>
