@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KO Certificates — Process Flow Charts (Anduin × Nexo × DLT)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101418; --muted:#5a6572; --line:#e3e7ec; --bg:#fafbfc; --card:#ffffff;
+    --accent:#1f3864; --prop:#8a4b08; --prop-bg:#fdf3e7; --ib:#0b5d3b; --ib-bg:#e9f6ef; --both:#1f3864; --both-bg:#eaeff7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Space Grotesk',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+  header h1{font-size:1.9rem;margin:0 0 6px;letter-spacing:-.02em}
+  header .sub{color:var(--muted);font-size:.95rem;margin-bottom:8px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+  .pill{font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+  .pill.prop{background:var(--prop-bg);color:var(--prop)}
+  .pill.ib{background:var(--ib-bg);color:var(--ib)}
+  .pill.both{background:var(--both-bg);color:var(--both)}
+  nav{margin:22px 0 10px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+  nav a{color:var(--accent);text-decoration:none;font-size:.88rem;margin-right:14px;line-height:2}
+  nav a:hover{text-decoration:underline}
+  section{margin-top:42px}
+  section h2{font-size:1.25rem;margin:0 0 4px;letter-spacing:-.01em}
+  section .desc{color:var(--muted);font-size:.92rem;margin:0 0 14px;max-width:900px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto}
+  .card + .card{margin-top:16px}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .mermaid{display:flex;justify-content:center}
+  footer{margin-top:60px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:16px}
+  .note{font-size:.84rem;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>KO Certificates — Process Flow Charts</h1>
+  <div class="sub">Anduin × Nexo × DLT · all parties per flow · companion to the Process &amp; Testing working document (Google Sheet) · 07 Dec 2026 · draft</div>
+  <div class="legend">
+    <span class="pill prop">PROP — DLT as proprietary trader (Eigenhändler) · non-German clients</span>
+    <span class="pill ib">IB — DLT as investment broker, Nexo as tied agent · German clients</span>
+    <span class="pill both">BOTH — identical in both flows</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#parties">Parties &amp; accounts</a>
+  <a href="#p1">P1 Series creation</a>
+  <a href="#p5">P5 Quoting</a>
+  <a href="#p6prop">P6 Buy — PROP</a>
+  <a href="#p6ib">P6 Buy — IB</a>
+  <a href="#trigger">Trigger orders</a>
+  <a href="#p13">P13 Settlement</a>
+  <a href="#supply">Token supply chain</a>
+  <a href="#p7">P7 Funding &amp; levels</a>
+  <a href="#p8">P8 Knock-out</a>
+  <a href="#p9">P9 Exercise / termination</a>
+  <a href="#p14">P14 KYC onboarding</a>
+  <a href="#p12">P12 EMT</a>
+  <a href="#p10">P10 Reconciliation</a>
+</nav>
+
+<!-- ============================================================ -->
+<section id="parties">
+  <h2>Parties &amp; accounts — who talks to whom <span class="pill both">BOTH</span></h2>
+  <p class="desc">The cast for every diagram below. Tangany holds four account types; Anduin additionally operates self-hosted wallets (mint/inventory) outside Tangany.</p>
+  <div class="card">
+  <pre class="mermaid">
+flowchart LR
+  U["User (retail client)"]
+  UI["Nexo UI<br/>(client frontend, tied agent)"]
+  D["DLT server<br/>(PROP: principal / IB: not in flow)"]
+  A["Anduin<br/>Issuer · Registrar · Calculation Agent<br/>(quoting / execution / hedging engines)"]
+  NX["Nexo hedge desk<br/>(perp hedge counterparty)"]
+  SOL["Solidus<br/>(transaction monitoring)"]
+  FMA["FMA<br/>(Liechtenstein regulator)"]
+  WEB["anduin.finance<br/>(FT · KID · levels page)"]
+  subgraph TG["Tangany custody"]
+    A1["A1 — per-user accounts<br/>(cash + certs)"]
+    A2["A2 — Nexo master"]
+    A3["A3 — DLT master"]
+    A4["A4 — Issuer account<br/>(cert inventory for settlement)"]
+  end
+  SH["Anduin self-hosted wallet<br/>(mint / inventory, outside Tangany)"]
+  U --> UI
+  UI --> D
+  UI --> A
+  D --> A
+  A --> NX
+  A --> FMA
+  A --> WEB
+  D --> SOL
+  SH --> A4
+  A4 --> A1
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="p1">
+  <h2>P1 — Series creation (pre-defined underlying) <span class="pill both">BOTH</span></h2>
+  <p class="desc">Fully automated: request → golden record → mint into the self-hosted wallet → documents → FMA filing (FT + metadata as separate tasks) → publication → EMT → live. The series physically cannot go live while any gate is missing.</p>
+  <div class="card">
+  <pre class="mermaid">
+flowchart TD
+  N1["Nexo: series request via Anduin API<br/>(underlying, direction, leverage, size)"] --> G["Anduin: guardrail checks<br/>barrier side · barrier breached · stale price ·<br/>leverage range · size cap · underlying onboarded"]
+  G -->|rejected with named reason| RX["Reject back to Nexo"]
+  G -->|pass| GR["Golden record created &amp; frozen<br/>K, B, ratio, size, venue, identifier"]
+  GR --> MINT["Mint: full size into SELF-HOSTED Anduin wallet<br/>totalSupply = FT volume"]
+  GR --> DOCS
+  subgraph DOCS["Document pipeline (from golden record)"]
+    FT["Generate Final Terms<br/>(lawyer-frozen template)"] --> VAL["Automated field-diff<br/>docs parsed back vs golden record"]
+    KID["Generate PRIIPs KIDs<br/>(all languages — see P4 calc steps)"] --> VAL
+    EMT["Generate EMT row<br/>(see P12)"] --> VAL
+  end
+  VAL -->|any diff| HALT["Pipeline halts — series blocked"]
+  VAL -->|clean| FILE["FMA filing:<br/>FT filing (single or batch)<br/>+ METADATA filing (separate task)"]
+  FILE --> FMAC["FMA confirmations archived"]
+  FMAC --> PUB["Publish on anduin.finance:<br/>FT + KIDs + levels page"]
+  PUB --> EMTD["EMT delivered to distributors<br/>ingestion confirmed"]
+  EMTD --> GATE{"All go-live gates green?<br/>record · mint · filings · publication ·<br/>EMT · UI links · quoting · settlement path"}
+  GATE -->|no| WAIT["Series stays NOT purchasable"]
+  GATE -->|yes| LIVE["Series flips LIVE automatically"]
+  LIVE --> CONF["Confirmation to Nexo<br/>(identifier, token address, levels, doc links)"]
+  CONF --> APP["Series visible in UI<br/>KID / FT links render"]
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="p5">
+  <h2>P5 — Quoting</h2>
+  <p class="desc">Quotes are indicative; only the execution price is binding. Server-side the path differs per flow. KO monitoring and the published indicative value always run on Anduin's own engine stream — never on a distribution copy. Only the quote last seen before an order confirmation is persisted.</p>
+  <div class="card">
+    <h3>Quote distribution — PROP <span class="pill prop">PROP</span></h3>
+  <pre class="mermaid">
+sequenceDiagram
+  participant A as Anduin engine
+  participant D as DLT server
+  participant UI as Nexo UI
+  participant U as User
+  A->>A: compute cert quotes (ref price, K', ratio)
+  A->>D: stream cert quotes
+  D->>D: form CLIENT quotes (may differ from Anduin's)
+  D->>UI: push client quotes
+  UI->>U: display (indicative)
+  Note over A: KO monitoring + guardrails +<br/>published indicative value<br/>run on Anduin's own stream
+  Note over UI,U: at order confirmation only:<br/>last-seen quote + timestamp persisted
+  </pre>
+  </div>
+  <div class="card">
+    <h3>Quote distribution — IB <span class="pill ib">IB</span></h3>
+  <pre class="mermaid">
+sequenceDiagram
+  participant A as Anduin engine
+  participant UI as Nexo UI (tied agent)
+  participant U as User
+  Note over A,UI: DLT is NOT in the flow
+  A->>A: compute cert quotes
+  A->>UI: stream quotes directly
+  UI->>U: display (indicative)
+  Note over UI,U: at order confirmation only:<br/>last-seen quote + timestamp persisted
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="p6prop">
+  <h2>P6 — Buy (sell = reverse) — PROP <span class="pill prop">PROP</span></h2>
+  <p class="desc">Two orders per trade at the same execution price: client → DLT (order 1) and DLT → Anduin (order 2). DLT runs the pre-sale balance check, charges the client fee on the <strong>underlying notional</strong> (USDC → A3), knows the end client, and feeds every order into Solidus. Anduin's counterparty is DLT.</p>
+  <div class="card">
+  <pre class="mermaid">
+sequenceDiagram
+  participant U as User
+  participant UI as Nexo UI
+  participant D as DLT server (principal)
+  participant A as Anduin (issuer)
+  participant NX as Nexo hedge desk
+  participant T as Tangany
+  participant S as Solidus
+  U->>UI: buy order (sees indicative quote)
+  UI->>UI: eligibility + target-market check
+  UI->>D: ORDER 1 (client to DLT, id1, ts1)
+  D->>D: pre-sale balance check (cash / pledge)
+  D->>A: ORDER 2 (DLT to Anduin, id2)
+  A->>A: binding execution price + inventory check
+  A-->>D: fill at execution price
+  D-->>UI: fill at SAME execution price
+  UI-->>U: confirmation (price, size, fee shown on notional)
+  D->>T: fee 0.06% of underlying notional, USDC to A3
+  A->>T: settlement legs (see P13)
+  A->>NX: hedge order (perp out of A4)
+  D->>S: all orders into Solidus
+  Note over D,A: DLT knows the client.<br/>Anduin books DLT as counterparty.
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="p6ib">
+  <h2>P6 — Buy (sell = reverse) — IB <span class="pill ib">IB</span></h2>
+  <p class="desc">DLT is not in the order flow. The order goes from the Nexo frontend directly to Anduin, which resolves the Nexo/DLT internal IDs to its own client ID (P14 mapping) and books the trade against the end client. Fees are charged by Nexo as tied agent, booked by Tangany to the Nexo fee account — separate from Anduin's price.</p>
+  <div class="card">
+  <pre class="mermaid">
+sequenceDiagram
+  participant U as User (onboarded with Anduin, P14)
+  participant UI as Nexo UI (tied agent)
+  participant A as Anduin (issuer)
+  participant NX as Nexo hedge desk
+  participant T as Tangany
+  U->>UI: buy order (sees indicative quote)
+  UI->>UI: eligibility + target-market check
+  UI->>A: order direct (carries Nexo/DLT internal ids)
+  A->>A: resolve ids to Anduin client ID (mapping)
+  A->>A: onboarding gate: non-onboarded client refused
+  A->>A: binding execution price + inventory check
+  A-->>UI: fill at execution price
+  UI-->>U: confirmation (price, size, fee shown)
+  UI->>T: Nexo fee booked to NEXO FEE ACCOUNT
+  A->>T: settlement legs, cash direct A1 to A4 (see P13)
+  A->>NX: hedge order (perp out of A4)
+  Note over A: Anduin faces and knows the end client
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="trigger">
+  <h2>Trigger orders — on the underlying price <span class="pill both">BOTH</span></h2>
+  <p class="desc">The user triggers on the <strong>underlying</strong>, not the certificate: "when BTCUSDC perp hits 50,000, buy the cert with leverage closest to 10x". The intention is recorded (at Anduin, plus at DLT in PROP); on trigger the system picks the closest-leverage live series and places a normal order. The UI must explain it is a trigger — not a limit order with a guaranteed price.</p>
+  <div class="card">
+  <pre class="mermaid">
+flowchart LR
+  U["User sets trigger:<br/>underlying level + target leverage + side"] --> REC["Intention recorded<br/>Anduin (+ DLT in PROP)"]
+  REC --> DISC["UI discloses: trigger, not limit —<br/>series + price determined at trigger time"]
+  DISC --> MON["Anduin monitors underlying<br/>on its own price stream"]
+  MON -->|level touched| SEL["Select live series with<br/>leverage closest to target"]
+  SEL --> ORD["Place order via normal P6 flow<br/>(PROP: via DLT / IB: direct)"]
+  ORD --> FILL["Execution at then-current price"]
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="p13">
+  <h2>P13 — Settlement across Tangany accounts</h2>
+  <p class="desc">Cash legs differ per client group: German (IB) settle directly A1 ↔ A4; non-German (PROP) always transit A3 — even if funds sit there only a second. Cert legs settle A4 ↔ A1 directly in both cases. Pledge always precedes buying (German → Issuer only; non-German → DLT only, DLT may pledge onward). T+0 book entries, T+1 physical netting. Fees: PROP → A3; IB → Nexo fee account. Hedge legs move only A4 ↔ A2.</p>
+  <div class="card">
+    <h3>Buy — cash + security legs</h3>
+  <pre class="mermaid">
+flowchart LR
+  subgraph IBF["German client (IB)"]
+    A1g["A1 User"] -->|"cash: debit USDC (direct)"| A4g["A4 Issuer"]
+    A4g -->|"certs: credit (direct)"| A1g
+  end
+  subgraph PROPF["Non-German client (PROP)"]
+    A1p["A1 User"] -->|"cash: debit USDC"| A3p["A3 DLT (transit)"]
+    A3p -->|"immediately onward"| A4p["A4 Issuer"]
+    A4p -->|"certs: credit (direct, no A3)"| A1p
+    A1p -->|"fee 0.06% notional, USDC"| A3p
+  end
+  </pre>
+  </div>
+  <div class="card">
+    <h3>Sell / KO redemption / exercise — reverse legs</h3>
+  <pre class="mermaid">
+flowchart LR
+  subgraph IBR["German client (IB)"]
+    A1g2["A1 User"] -->|"certs: debit, cancelled"| A4g2["A4 Issuer"]
+    A4g2 -->|"cash: proceeds (direct)"| A1g2
+  end
+  subgraph PROPR["Non-German client (PROP)"]
+    A1p2["A1 User"] -->|"certs: debit, cancelled"| A4p2["A4 Issuer"]
+    A4p2 -->|"cash: proceeds"| A3p2["A3 DLT (transit)"]
+    A3p2 -->|"immediately onward"| A1p2
+  end
+  </pre>
+  <p class="note">Hedge legs (both flows): A4 ↔ A2 only, never touching client accounts. Earn sweeps (A2 ↔ A1) only on Transfer to/from Futures — cert events never move funds via A2. No client-side funding transactions ever: financing arrives solely via the daily level adjustment (P7).</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="supply">
+  <h2>Token supply chain — self-hosted mint → Tangany → client <span class="pill both">BOTH</span></h2>
+  <p class="desc">Changed 07 Dec: certificates are minted into a self-hosted Anduin wallet and delivered into Tangany A4 only for settlement. Invariant at all times: self-hosted + A4 inventory + Σ client holdings = on-chain totalSupply.</p>
+  <div class="card">
+  <pre class="mermaid">
+flowchart LR
+  M["Mint at series creation<br/>full FT volume"] --> SH["Self-hosted Anduin wallet<br/>(issuer inventory)"]
+  SH -->|"delivery tranches<br/>as needed for settlement"| A4["Tangany A4<br/>(settlement inventory)"]
+  A4 -->|"sale: cert leg"| A1["Tangany A1<br/>(client holdings)"]
+  A1 -->|"sell-back / redemption<br/>(cancelled)"| A4
+  A4 -->|"KO / termination:<br/>burn"| X["Burned<br/>totalSupply = 0 at closure"]
+  SH -->|"burn at closure"| X
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="p7">
+  <h2>P7 — Daily funding &amp; level adjustment <span class="pill both">BOTH</span> </h2>
+  <p class="desc">Anduin is Calculation Agent. Strike adjustment is an additive 1:1 funding pass-through (K' = K + f×FSRP, no spread). The levels page on anduin.finance is the issuer-official notice channel; propagation to the user depends on the flow. The daily PnL funding-residual line proves the pass-through is exact.</p>
+  <div class="card">
+  <pre class="mermaid">
+flowchart TD
+  F["Capture perp funding rate<br/>(reference venue, 8h timestamps)"] --> ADJ["CA computes new levels<br/>K' = K + f×FSRP · B' per buffer policy"]
+  ADJ --> PUB["Publish BEFORE trading opens:<br/>levels page on anduin.finance (official notice)<br/>+ machine-readable JSON + full history"]
+  PUB --> PR["PROP: push to DLT server —<br/>DLT refreshes the UI"]
+  PUB --> IBP["IB: push to Nexo —<br/>Nexo refreshes the UI"]
+  PR --> REC["Daily recon: displayed levels vs published levels<br/>(display is reconciliation-only, Anduin governs)"]
+  IBP --> REC
+  ADJ --> RES["Daily PnL report:<br/>funding residual = charged − paid ≈ 0<br/>(proves 1:1 pass-through)"]
+  PUB -.->|"Phase 1.1"| BUF["Mid-series buffer update:<br/>new B' per CA manual, published with<br/>effective timestamp, never retroactive,<br/>DLT/Nexo + holders notified"]
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="p8">
+  <h2>P8 — Knock-out event <span class="pill both">BOTH</span></h2>
+  <p class="desc">Anduin (CA) detects the barrier touch on its own stream and declares the KO. Halts apply at every layer — in PROP, DLT has an active duty to stop accepting/forwarding orders. The hedge unwind may execute on the reference venue or against an MM. Payout runs through P13.</p>
+  <div class="card">
+  <pre class="mermaid">
+sequenceDiagram
+  participant A as Anduin CA / engine
+  participant D as DLT server (PROP only)
+  participant UI as Nexo UI
+  participant NX as Hedge counterparty (venue or MM)
+  participant T as Tangany
+  participant U as Holders
+  participant R as FMA
+  A->>A: barrier touch on own price stream
+  A->>A: KO declared, timestamp + evidence snapshot archived
+  A->>A: refuse all further orders in the series
+  A->>D: halt (PROP): stop accepting / forwarding + stop quote push
+  A->>UI: halt: series marked knocked out
+  A->>A: KO reference price per CA manual
+  A->>A: residual value (may be zero, gap-through-strike handled)
+  A->>NX: unwind hedge (reference venue OR market maker)
+  NX-->>A: unwind fills (feed the PnL gap line)
+  A->>T: payout via settlement P13 (certs A1 to A4 cancelled, cash per client group)
+  T-->>U: residual value credited
+  A->>A: burn all tokens, close series, mark docs terminated
+  A->>UI: holder notifications (both flows)
+  D->>U: PROP: DLT informs its clients
+  A->>R: dead-series information IF counsel confirms a duty (open: FMA-DEAD)
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="p9">
+  <h2>P9 — Exercise / issuer termination <span class="pill both">BOTH</span></h2>
+  <p class="desc">The non-KO endings. Exercise notices route per flow (PROP via DLT with order pairing; IB direct). Valuation per the FT method by the CA; payout and closure reuse the KO tail (P13 settlement, burn, closure).</p>
+  <div class="card">
+  <pre class="mermaid">
+flowchart TD
+  EX["Client exercise notice<br/>cut-off 10:00 Frankfurt, min size"] --> RT{"Flow?"}
+  RT -->|"PROP"| DP["via DLT server<br/>(order 1 / order 2 pairing)"] --> AV
+  RT -->|"IB"| DI["direct to Anduin"] --> AV
+  TERM["Issuer termination:<br/>notice published per FT notice period<br/>(levels page = official channel)"] --> AV
+  AV["CA valuation per FT method<br/>(ETRA per CA manual)"] --> PAY["Payout via P13<br/>(certs cancelled, cash per client group)"]
+  PAY --> CLS["Burn · series closed · website updated<br/>unreachable holders: forfeiture period"]
+  TERM -.-> DN["PROP: DLT additionally informs its clients"]
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="p14">
+  <h2>P14 — KYC &amp; client onboarding <span class="pill ib">IB</span></h2>
+  <p class="desc">Only in the investment-broker flow: Anduin faces the end client and must onboard them before their first order. DLT shares the KYC package; Anduin accepts, creates its client ID and maps it to the Nexo/DLT internal IDs carried on incoming orders.</p>
+  <div class="card">
+  <pre class="mermaid">
+sequenceDiagram
+  participant U as Client (German / IB)
+  participant UI as Nexo UI
+  participant D as DLT
+  participant A as Anduin
+  U->>UI: wants to trade KO certs
+  UI->>A: order attempt
+  A-->>UI: refused — client not onboarded with Anduin
+  D->>A: KYC package via secure channel<br/>(identity, ID evidence, screening results,<br/>risk class, Nexo + DLT internal ids)
+  A->>A: acceptance check: completeness,<br/>re-screen sanctions/PEP, risk acceptance
+  A-->>D: reject back with reason (if incomplete / hit)
+  A->>A: create client record + ANDUIN CLIENT ID
+  A->>A: mapping: Anduin ID = Nexo ID = DLT ID
+  U->>UI: order retry
+  UI->>A: order (Nexo/DLT ids)
+  A->>A: ids resolve to Anduin client — trade books
+  D->>A: ongoing: KYC updates + periodic refresh
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="p12">
+  <h2>P12 — EMT production &amp; distribution <span class="pill both">BOTH</span></h2>
+  <p class="desc">Independent process on the EMT V4.3 pipe-delimited template (producer: Anduin Issuance (JE) Limited; own identifier, ID-type 99; EUSIPA 2205 open-end knock-out). One cost model feeds EMT and KID — they must never diverge.</p>
+  <div class="card">
+  <pre class="mermaid">
+flowchart LR
+  GRC["Golden record"] --> GEN
+  CM["Cost model"] --> GEN
+  TM["Target-market defaults<br/>(approved once by compliance)"] --> GEN
+  GEN["Generate EMT V4.3 row<br/>(producer block · identification ·<br/>target market · ex-ante costs)"] --> V["Automated validation:<br/>mandatory fields, formats,<br/>diff vs golden record + cost model"]
+  V -->|fail| B["Blocked — series cannot go live"]
+  V -->|pass| DEL["Deliver to distributors<br/>(Nexo; DLT where required)"]
+  DEL --> CONF["Ingestion confirmed<br/>= go-live gate"]
+  CONF --> UPD["On any change: regenerate,<br/>redistribute, supersede by<br/>identifier + timestamp"]
+  V --> XC["Cross-check EMT = KID = FT<br/>(costs, RHP, target market)"]
+  UPD -.->|"Phase 1.1"| XP["Ex-post cost block (08xxx)<br/>currently off (00008=N)"]
+  </pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="p10">
+  <h2>P10 — Reconciliation chain <span class="pill both">BOTH</span></h2>
+  <p class="desc">The daily chain that must always close — positions across wallets, T+0 book vs T+1 physical cash, levels, order pairing (PROP), ID mapping (IB), Solidus completeness, and the issuer PnL control lines.</p>
+  <div class="card">
+  <pre class="mermaid">
+flowchart TD
+  POS["POSITIONS<br/>UI client positions = Tangany A1 holdings<br/>self-hosted + A4 + ΣA1 = on-chain totalSupply<br/>PROP: DLT T+0 book matches"]
+  CASH["CASH<br/>T+0 book entries (A1/A3/A4) = trades<br/>T+1 physical net = Σ T+0 per account pair<br/>no cert leg ever touches A2"]
+  LEV["LEVELS<br/>UI / DLT displayed levels =<br/>Anduin published CA levels"]
+  ORD["ORDERS<br/>PROP: every order 1 pairs 1:1 with order 2, same price<br/>IB: every order maps to an Anduin client ID<br/>Solidus feed: zero gaps"]
+  PNL["ISSUER PnL<br/>spread capture · funding residual ≈ 0 ·<br/>gap term only on gap events<br/>ties to the cash recon"]
+  BRK["Any break: logged, investigated,<br/>resolved or escalated on deadline,<br/>evidence archived"]
+  POS --> BRK
+  CASH --> BRK
+  LEV --> BRK
+  ORD --> BRK
+  PNL --> BRK
+  </pre>
+  </div>
+</section>
+
+<footer>
+  Internal working draft · companion to the Process &amp; Testing document (Google Sheet "Anduin Test Case List") and the settlement flow doc (cert-trading-flow.html, amended 07 Dec: self-hosted mint wallets). Open decisions referenced: BIND, HEDGE-CP, FMA-DEAD, FEE-DISC, TRIG-ORD, KYC-PKG, G0-6…G0-9.
+</footer>
+
+</div>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "neutral",
+    flowchart: { curve: "basis", htmlLabels: true },
+    sequence: { actorMargin: 40, width: 160, mirrorActors: false },
+    themeVariables: {
+      fontFamily: "'Space Grotesk', sans-serif",
+      primaryColor: "#eaeff7",
+      primaryBorderColor: "#1f3864",
+      lineColor: "#5a6572"
+    }
+  });
+</script>
+</body>
+</html>
