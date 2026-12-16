@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KO Certificates — Server Responsibility Flow (Quoting · Trading · Lifecycle)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101418; --muted:#5a6572; --line:#e3e7ec; --bg:#fafbfc; --card:#ffffff;
+    --accent:#1f3864; --warn:#8a4b08; --warn-bg:#fdf3e7; --ok:#0b5d3b; --ok-bg:#e9f6ef; --both:#1f3864; --both-bg:#eaeff7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Space Grotesk',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 24px 80px}
+  header h1{font-size:1.9rem;margin:0 0 6px;letter-spacing:-.02em}
+  header .sub{color:var(--muted);font-size:.95rem;margin-bottom:8px}
+  .keybox{margin:18px 0 0;padding:16px 18px;background:var(--both-bg);border:1px solid var(--accent);border-radius:12px;font-size:.92rem}
+  .keybox b{color:var(--accent)}
+  nav{margin:22px 0 10px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+  nav a{color:var(--accent);text-decoration:none;font-size:.88rem;margin-right:14px;line-height:2}
+  nav a:hover{text-decoration:underline}
+  section{margin-top:42px}
+  section h2{font-size:1.25rem;margin:0 0 4px;letter-spacing:-.01em}
+  section .desc{color:var(--muted);font-size:.92rem;margin:0 0 14px;max-width:900px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto}
+  .card + .card{margin-top:16px}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .mermaid{display:flex;justify-content:center}
+  .note{font-size:.84rem;color:var(--muted);margin-top:10px}
+  table{border-collapse:collapse;width:100%;font-size:.88rem}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:var(--both-bg);color:var(--accent)}
+  td b{color:var(--accent)}
+  .no{color:#9b2c2c;font-weight:600}
+  footer{margin-top:60px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>KO Certificates — Server Responsibility Flow</h1>
+  <div class="sub">Which activity runs through which server · quoting · trading · token lifecycle · Anduin response to the Nexo flow-of-funds note · 16 Dec 2026 · draft</div>
+  <div class="keybox">
+    <b>The one-sentence version:</b> all certificate data reaches the client UI and Tangany through the chain
+    <b>Nexo Offshore → Anduin server → DLT server → UI / Tangany</b>. Nexo Offshore never talks to the DLT server,
+    the UI data layer, or Tangany directly. Anduin is the issuer-side engine (quote formation, execution, hedging,
+    lifecycle events); the DLT server is the client-side system of record (client orders, client fee, Tangany balance updates).
+  </div>
+</header>
+
+<nav>
+  <a href="#quoting">1 Quoting flow</a>
+  <a href="#trading">2 Trading flow (buy)</a>
+  <a href="#lifecycle">3 Token lifecycle events</a>
+  <a href="#ownership">4 Who owns what</a>
+</nav>
+
+<!-- ============================================================ -->
+<section id="quoting">
+  <h2>1 — Quoting flow (indicative pricing)</h2>
+  <p class="desc">Quote data flows strictly down the server chain. Anduin receives the CERT book from Nexo Offshore,
+  may apply a spread on top of the book (spread can be zero), and passes the resulting quotes on. The DLT server is the
+  only source of quote data for the UI. All quotes are indicative — no firm quote, no quote ID, nothing locked;
+  only the execution price in the trading flow is binding.</p>
+  <div class="card">
+  <pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant NX as Nexo Offshore<br/>(CERT book / hedge desk)
+  participant A as Anduin server<br/>(issuer engine)
+  participant D as DLT server<br/>(AWS)
+  participant UI as Nexo UI<br/>(frontend)
+  participant U as Client
+  NX->>A: stream CERT book quote data
+  A->>A: form distribution quotes:<br/>book + Anduin spread (possibly 0)
+  A->>D: stream cert quotes
+  D->>UI: push quote data to the UI
+  UI->>U: display (indicative only)
+  Note over NX,A: the ONLY entry point for<br/>Nexo Offshore pricing data
+  Note over D,UI: the UI receives quoting data<br/>from the DLT server — never<br/>directly from Nexo Offshore
+  </pre>
+  </div>
+  <p class="note">Corresponds to P5 (PROP) in the full process flow charts. KO monitoring and the published indicative
+  value run on Anduin's own engine stream, never on a distribution copy.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="trading">
+  <h2>2 — Trading flow (buy · sell = reverse)</h2>
+  <p class="desc">Same chain backwards. The client order travels UI → DLT server → Anduin server. Anduin hedges against
+  Nexo Offshore <b>first</b>, then fills the DLT order including the Anduin spread (which can be 0), then the DLT server
+  fills the client order including the DLT client fee (0.06&nbsp;%). The Tangany balance update is made by the
+  <b>DLT server</b> — not by Nexo.</p>
+  <div class="card">
+  <pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant U as Client
+  participant UI as Nexo UI<br/>(frontend)
+  participant D as DLT server<br/>(AWS)
+  participant A as Anduin server<br/>(issuer engine)
+  participant NX as Nexo Offshore<br/>(CERT book / hedge desk)
+  participant T as Tangany<br/>(custody)
+  U->>UI: buy order (sees indicative quote)
+  UI->>D: client order to the DLT server
+  D->>A: DLT order to the Anduin server
+  A->>NX: hedge against Nexo Offshore FIRST
+  NX-->>A: hedge fill
+  A-->>D: execute DLT order:<br/>book price + Anduin spread (can be 0)
+  D-->>UI: execute client order:<br/>Anduin price + DLT client fee (0.06 %)
+  UI-->>U: confirmation (binding execution price)
+  D->>T: update Tangany balances<br/>(cash + certificate positions)
+  Note over A,NX: hedge precedes execution —<br/>Anduin is never unhedged<br/>against the fill
+  Note over D,T: Tangany is updated by the<br/>DLT server — NOT by Nexo
+  </pre>
+  </div>
+  <p class="note">Corresponds to P6 — Buy (PROP) in the full process flow charts. Two orders per trade: client → DLT
+  and DLT → Anduin; each leg adds its own component (Anduin spread, DLT client fee) on top of the hedge price.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="lifecycle">
+  <h2>3 — Token lifecycle events (Funding · Knock-out · Exercise)</h2>
+  <p class="desc">All token lifecycle events — daily funding / level adjustment, knock-out, exercise / termination —
+  are produced by the Anduin server as Calculation Agent. Market inputs for these events (funding rates, hedge book data)
+  can come from Nexo Offshore into Anduin, but the <b>single consumption point for the DLT server is Anduin</b>:
+  DLT consumes lifecycle events directly from the Anduin server and propagates them to the UI and to Tangany.
+  Nexo Offshore never delivers lifecycle events to DLT.</p>
+  <div class="card">
+  <pre class="mermaid">
+flowchart LR
+  NX["Nexo Offshore<br/>(market inputs: funding rates,<br/>hedge / book data)"] -->|"inputs only"| A
+  A["Anduin server<br/>Calculation Agent<br/>produces ALL lifecycle events:<br/>· daily funding / level adjustment<br/>· knock-out declaration<br/>· exercise / issuer termination"]
+  A ==>|"event feed — single<br/>consumption point for DLT"| D["DLT server<br/>(AWS)"]
+  D --> UI["Nexo UI<br/>(display: new levels,<br/>KO halt, closures)"]
+  D --> T["Tangany<br/>(balance / position updates<br/>from lifecycle events)"]
+  A -.->|"official notice channel"| W["anduin.finance<br/>levels page + history"]
+  NX -. "never directly to DLT,<br/>UI or Tangany" .-x D
+  </pre>
+  </div>
+  <p class="note">Corresponds to P7 (funding &amp; levels), P8 (knock-out) and P9 (exercise / termination) in the full
+  process flow charts. The levels page on anduin.finance remains the issuer-official notice channel; the event feed to
+  DLT is the operational propagation path.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="ownership">
+  <h2>4 — Who owns what (summary)</h2>
+  <p class="desc">The responsibility split per system. The core point of this document: every arrow into the DLT server,
+  the UI data layer, or Tangany originates from the server one step up the chain — never skipping a hop.</p>
+  <div class="card">
+    <table>
+      <tr><th>System</th><th>Does</th><th>Does NOT</th></tr>
+      <tr>
+        <td><b>Nexo UI</b> (frontend)</td>
+        <td>Displays indicative quotes; takes client orders; shows confirmations, levels and lifecycle notices.</td>
+        <td class="no">Does not source quotes or events from Nexo Offshore directly.</td>
+      </tr>
+      <tr>
+        <td><b>DLT server</b> (AWS)</td>
+        <td>Receives quotes from Anduin and pushes them to the UI; books the client order; executes the client leg
+        incl. the DLT client fee (0.06&nbsp;%); <b>updates Tangany balances</b>; consumes lifecycle events from Anduin
+        and propagates them to UI + Tangany.</td>
+        <td class="no">Does not price certificates; does not hedge; does not receive anything from Nexo Offshore.</td>
+      </tr>
+      <tr>
+        <td><b>Anduin server</b> (issuer engine)</td>
+        <td>Receives the CERT book from Nexo Offshore; forms quotes (book + spread, spread can be 0); hedges against
+        Nexo Offshore before executing; fills the DLT order; produces all lifecycle events (funding, KO, exercise)
+        as Calculation Agent; publishes official notices on anduin.finance.</td>
+        <td class="no">Does not update Tangany client balances; does not talk to the client UI directly in this setup.</td>
+      </tr>
+      <tr>
+        <td><b>Nexo Offshore</b> (CERT book / hedge desk)</td>
+        <td>Streams CERT book quote data to Anduin; acts as hedge counterparty to Anduin; supplies market inputs
+        (funding rates) to Anduin.</td>
+        <td class="no">No direct connection to the DLT server, the UI data layer, or Tangany. No Tangany updates.</td>
+      </tr>
+      <tr>
+        <td><b>Tangany</b> (custody)</td>
+        <td>Holds client cash + certificate positions; receives balance updates <b>from the DLT server only</b>
+        (trading and lifecycle driven).</td>
+        <td class="no">Is not updated by Nexo (Offshore or UI) and not by Anduin for client balances.</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<footer>
+  Anduin response to the Nexo flow-of-funds note on the KO quoting engine · companion to
+  <a href="ko-cert-process-flowcharts.html">ko-cert-process-flowcharts.html</a> (P5 quoting, P6 buy, P7–P9 lifecycle)
+  and <a href="fund-flow-nexo-tangany-dlt.html">fund-flow-nexo-tangany-dlt.html</a>. Quotes are indicative;
+  only the execution price is binding.
+</footer>
+
+</div>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "neutral",
+    flowchart: { curve: "basis", htmlLabels: true },
+    sequence: { actorMargin: 40, width: 170, mirrorActors: false },
+    themeVariables: {
+      fontFamily: "'Space Grotesk', sans-serif",
+      primaryColor: "#eaeff7",
+      primaryBorderColor: "#1f3864",
+      lineColor: "#5a6572"
+    }
+  });
+</script>
+</body>
+</html>
