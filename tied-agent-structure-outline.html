@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tied Agent Structure with DLT Securities: Outline for the Operating Entity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101418; --muted:#5a6572; --line:#e3e7ec; --bg:#fafbfc; --card:#ffffff;
+    --accent:#1f3864; --accent-bg:#eaeff7; --warn:#8a4b08; --warn-bg:#fdf3e7; --ok:#0b5d3b; --ok-bg:#e9f6ef;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Space Grotesk',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:40px 24px 80px}
+  header h1{font-size:1.9rem;margin:0 0 6px;letter-spacing:-.02em}
+  header .sub{color:var(--muted);font-size:.95rem;margin-bottom:8px}
+  .keybox{margin:18px 0 0;padding:16px 18px;background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;font-size:.94rem}
+  .keybox b{color:var(--accent)}
+  nav{margin:22px 0 10px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+  nav a{color:var(--accent);text-decoration:none;font-size:.9rem;margin-right:16px;line-height:2}
+  nav a:hover{text-decoration:underline}
+  section{margin-top:44px}
+  section h2{font-size:1.3rem;margin:0 0 6px;letter-spacing:-.01em}
+  section h3{font-size:1.02rem;margin:22px 0 6px}
+  section .desc{color:var(--muted);font-size:.93rem;margin:0 0 14px;max-width:900px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow-x:auto}
+  .card + .card{margin-top:16px}
+  ul,ol{padding-left:22px;margin:6px 0}
+  li{margin:4px 0}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:var(--accent-bg);color:var(--accent)}
+  td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .callout{padding:14px 16px;border-radius:10px;font-size:.9rem;margin-top:14px}
+  .callout.warn{background:var(--warn-bg);border:1px solid #e8c79b;color:#4a2a05}
+  .callout.ok{background:var(--ok-bg);border:1px solid #a9d8bf;color:#06331f}
+  .steps{counter-reset:s;list-style:none;padding-left:0}
+  .steps li{counter-increment:s;position:relative;padding-left:38px;margin:10px 0}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:.8rem;font-weight:600;display:flex;align-items:center;justify-content:center}
+  svg text{font-family:'Space Grotesk',system-ui,sans-serif}
+  footer{margin-top:60px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Tied Agent Structure with DLT Securities</h1>
+  <div class="sub">Outline for the affiliate partner who will own and run the tied-agent entity ("X GmbH") · 28 Dec 2026 · draft, confidential</div>
+  <div class="keybox">
+    <b>In one sentence:</b> Nexo, Bit2Me, YouHodler and similar brands do not set up their own German entities.
+    Instead, an independent company, <b>X GmbH</b>, is set up by an affiliate partner of DLT. DLT Securities appoints
+    X as its <b>tied agent</b>, and X signs a <b>brand and technology partnership</b> with each brand. Clients get
+    MiFID services under the brand they already know, X arranges the business, and DLT acts as the regulated
+    broker and counterparty behind it.
+  </div>
+</header>
+
+<nav>
+  <a href="#legal">1 Legal &amp; commercial setup</a>
+  <a href="#flow">2 Client journey, orders &amp; money flows</a>
+  <a href="#revenue">3 Potential revenues</a>
+  <a href="#ops">4 Operations of X</a>
+</nav>
+
+<!-- ============================================================ -->
+<section id="legal">
+  <h2>1: Legal &amp; commercial setup and relationships</h2>
+  <p class="desc">Four kinds of party, each with one clear role. The numbers on the diagram match the list below it.</p>
+
+  <div class="card">
+    <svg viewBox="0 0 1000 600" width="100%" role="img" aria-label="Relationship diagram between DLT Securities, X GmbH, brand partners, the frontend, the end client and the operations team">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f3864"/></marker>
+        <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b5d3b"/></marker>
+        <marker id="arm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6572"/></marker>
+      </defs>
+
+      <!-- DLT -->
+      <rect x="350" y="20" width="300" height="86" rx="12" fill="#1f3864"/>
+      <text x="500" y="52" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">DLT Securities GmbH</text>
+      <text x="500" y="74" text-anchor="middle" fill="#dfe6f2" font-size="12.5">BaFin-regulated broker · regulatory umbrella</text>
+      <text x="500" y="92" text-anchor="middle" fill="#dfe6f2" font-size="12.5">client counterparty · collects all fees</text>
+
+      <!-- X -->
+      <rect x="350" y="250" width="300" height="96" rx="12" fill="#eaeff7" stroke="#1f3864" stroke-width="2"/>
+      <text x="500" y="282" text-anchor="middle" fill="#1f3864" font-size="18" font-weight="700">X GmbH</text>
+      <text x="500" y="304" text-anchor="middle" fill="#101418" font-size="12.5">Tied agent of DLT · owned by DLT affiliate</text>
+      <text x="500" y="322" text-anchor="middle" fill="#101418" font-size="12.5">independent of Nexo / Bit2Me group</text>
+      <text x="500" y="338" text-anchor="middle" fill="#101418" font-size="12.5">operates the regulated client relationship</text>
+
+      <!-- Brands -->
+      <rect x="745" y="225" width="235" height="146" rx="12" fill="#fff" stroke="#8a4b08" stroke-width="2"/>
+      <text x="862" y="254" text-anchor="middle" fill="#8a4b08" font-size="16" font-weight="700">Brand partners</text>
+      <text x="862" y="278" text-anchor="middle" fill="#101418" font-size="12.5">Nexo · Bit2Me · YouHodler</text>
+      <text x="862" y="296" text-anchor="middle" fill="#101418" font-size="12.5">1inch · Coinmotion · …</text>
+      <text x="862" y="322" text-anchor="middle" fill="#5a6572" font-size="11.5">license brand + MiFID frontend</text>
+      <text x="862" y="338" text-anchor="middle" fill="#5a6572" font-size="11.5">code to X; not regulated</text>
+      <text x="862" y="354" text-anchor="middle" fill="#5a6572" font-size="11.5">for these services in DE</text>
+
+      <!-- Ops -->
+      <rect x="85" y="250" width="185" height="96" rx="12" fill="#fff" stroke="#5a6572" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="177" y="282" text-anchor="middle" fill="#101418" font-size="14.5" font-weight="700">Max &amp; team</text>
+      <text x="177" y="304" text-anchor="middle" fill="#5a6572" font-size="12">operations service</text>
+      <text x="177" y="320" text-anchor="middle" fill="#5a6572" font-size="12">provider to X</text>
+
+      <!-- Frontend -->
+      <rect x="350" y="450" width="300" height="80" rx="12" fill="#e9f6ef" stroke="#0b5d3b" stroke-width="2"/>
+      <text x="500" y="478" text-anchor="middle" fill="#0b5d3b" font-size="15" font-weight="700">Brand-branded MiFID frontend</text>
+      <text x="500" y="498" text-anchor="middle" fill="#101418" font-size="12.5">e.g. invest.nexo.com: brand look &amp; code,</text>
+      <text x="500" y="516" text-anchor="middle" fill="#101418" font-size="12.5">hosted and operated on X servers</text>
+
+      <!-- User -->
+      <rect x="85" y="450" width="185" height="80" rx="12" fill="#fff" stroke="#101418" stroke-width="1.5"/>
+      <text x="177" y="484" text-anchor="middle" fill="#101418" font-size="15" font-weight="700">End client</text>
+      <text x="177" y="506" text-anchor="middle" fill="#5a6572" font-size="12">client of X + DLT</text>
+
+      <!-- 1 appointment DLT -> X -->
+      <line x1="410" y1="106" x2="410" y2="248" stroke="#1f3864" stroke-width="2" marker-end="url(#ar)"/>
+      <circle cx="410" cy="150" r="11" fill="#1f3864"/><text x="410" y="154.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">1</text>
+      <text x="402" y="185" text-anchor="end" fill="#1f3864" font-size="11.5">appoints as</text>
+      <text x="402" y="199" text-anchor="end" fill="#1f3864" font-size="11.5">tied agent</text>
+
+      <!-- 2 min fee X -> DLT -->
+      <line x1="470" y1="250" x2="470" y2="108" stroke="#0b5d3b" stroke-width="2" marker-end="url(#arg)"/>
+      <circle cx="470" cy="150" r="11" fill="#0b5d3b"/><text x="470" y="154.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">2</text>
+      <text x="478" y="200" fill="#0b5d3b" font-size="11">min.</text>
+      <text x="478" y="213" fill="#0b5d3b" font-size="11">fee</text>
+
+      <!-- 8 orders RTO X -> DLT -->
+      <line x1="530" y1="250" x2="530" y2="108" stroke="#1f3864" stroke-width="2" marker-end="url(#ar)"/>
+      <circle cx="530" cy="150" r="11" fill="#1f3864"/><text x="530" y="154.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">8</text>
+      <text x="538" y="200" fill="#1f3864" font-size="11">orders</text>
+      <text x="538" y="213" fill="#1f3864" font-size="11">RTO/STP</text>
+
+      <!-- 9 fee remittance DLT -> X -->
+      <line x1="600" y1="106" x2="600" y2="248" stroke="#0b5d3b" stroke-width="2" marker-end="url(#arg)"/>
+      <circle cx="600" cy="150" r="11" fill="#0b5d3b"/><text x="600" y="154.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">9</text>
+      <text x="608" y="185" fill="#0b5d3b" font-size="11">X fees paid</text>
+      <text x="608" y="198" fill="#0b5d3b" font-size="11">out monthly</text>
+
+      <!-- 3 licence brands -> X -->
+      <line x1="745" y1="268" x2="652" y2="268" stroke="#8a4b08" stroke-width="2" marker-end="url(#ar)"/>
+      <circle cx="698" cy="268" r="11" fill="#8a4b08"/><text x="698" y="272.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">3</text>
+      <!-- 4 retainer brands -> X -->
+      <line x1="745" y1="300" x2="652" y2="300" stroke="#0b5d3b" stroke-width="2" marker-end="url(#arg)"/>
+      <circle cx="698" cy="300" r="11" fill="#0b5d3b"/><text x="698" y="304.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">4</text>
+      <!-- 5 80% X -> brands -->
+      <line x1="652" y1="332" x2="743" y2="332" stroke="#0b5d3b" stroke-width="2" marker-end="url(#arg)"/>
+      <circle cx="698" cy="332" r="11" fill="#0b5d3b"/><text x="698" y="336.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">5</text>
+
+      <!-- 6 X hosts frontend -->
+      <line x1="500" y1="346" x2="500" y2="448" stroke="#1f3864" stroke-width="2" marker-end="url(#ar)"/>
+      <circle cx="500" cy="392" r="11" fill="#1f3864"/><text x="500" y="396.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">6</text>
+      <text x="518" y="396" fill="#1f3864" font-size="11.5">hosts &amp; operates</text>
+
+      <!-- brand code -> frontend (dashed) -->
+      <path d="M862,371 L862,490 L652,490" fill="none" stroke="#8a4b08" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+      <text x="870" y="430" fill="#8a4b08" font-size="11.5">licensed brand +</text>
+      <text x="870" y="444" fill="#8a4b08" font-size="11.5">frontend code</text>
+
+      <!-- 7 user -> frontend -->
+      <line x1="270" y1="490" x2="348" y2="490" stroke="#101418" stroke-width="2" marker-end="url(#arm)"/>
+      <circle cx="309" cy="490" r="11" fill="#101418"/><text x="309" y="494.5" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">7</text>
+
+      <!-- user onboarded at DLT (dashed, up left side) -->
+      <path d="M100,450 L100,370 L40,370 L40,63 L348,63" fill="none" stroke="#5a6572" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arm)"/>
+      <text x="50" y="140" fill="#5a6572" font-size="11.5">onboarded at X + DLT;</text>
+      <text x="50" y="154" fill="#5a6572" font-size="11.5">DLT is counterparty</text>
+      <text x="50" y="168" fill="#5a6572" font-size="11.5">and collects all fees</text>
+
+      <!-- 10 ops -> X -->
+      <line x1="270" y1="298" x2="348" y2="298" stroke="#5a6572" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arm)"/>
+      <circle cx="309" cy="298" r="11" fill="#5a6572"/><text x="309" y="302.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">10</text>
+
+      <!-- legend -->
+      <line x1="85" y1="572" x2="115" y2="572" stroke="#1f3864" stroke-width="2"/><text x="122" y="576" fill="#5a6572" font-size="11.5">regulatory / order flow</text>
+      <line x1="290" y1="572" x2="320" y2="572" stroke="#0b5d3b" stroke-width="2"/><text x="327" y="576" fill="#5a6572" font-size="11.5">money flow</text>
+      <line x1="430" y1="572" x2="460" y2="572" stroke="#8a4b08" stroke-width="2"/><text x="467" y="576" fill="#5a6572" font-size="11.5">licence (brand + tech)</text>
+      <line x1="630" y1="572" x2="660" y2="572" stroke="#5a6572" stroke-width="2" stroke-dasharray="5 4"/><text x="667" y="576" fill="#5a6572" font-size="11.5">service / onboarding relationship</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">What each numbered arrow means</h3>
+    <table>
+      <tr><th style="width:44px">#</th><th style="width:220px">Between</th><th>Relationship</th></tr>
+      <tr><td>1</td><td>DLT → X</td><td><b>Tied-agent appointment.</b> DLT Securities, a BaFin-regulated broker, appoints X GmbH as its tied agent (<i>vertraglich gebundener Vermittler</i>) and registers X with BaFin. X then acts under DLT's licence, and DLT takes regulatory responsibility and liability for X's activity. X does not need its own licence.</td></tr>
+      <tr><td>2</td><td>X → DLT</td><td><b>Monthly minimum fee</b> for the regulatory umbrella. It is smaller than the retainers X receives from the brands (arrow 4).</td></tr>
+      <tr><td>3</td><td>Brands → X</td><td><b>Brand and technology licence.</b> Each brand lets X use its brand and the MiFID frontend code the brand has built. See the box below.</td></tr>
+      <tr><td>4</td><td>Brands → X</td><td><b>Monthly minimum retainer</b> paid by each brand to X for running the regulated relationship on its behalf.</td></tr>
+      <tr><td>5</td><td>X → Brands</td><td><b>Per-trade licence fee:</b> 80% of the fees X charges on that brand's flow goes back to the brand.</td></tr>
+      <tr><td>6</td><td>X → Frontend</td><td>X <b>hosts and operates</b> the brand-branded frontend on its own servers.</td></tr>
+      <tr><td>7</td><td>Client → Frontend</td><td>The client opens the brand's site, <b>accepts the T&amp;Cs of X and DLT</b>, and is onboarded to both.</td></tr>
+      <tr><td>8</td><td>X → DLT</td><td>Every MiFID order is <b>received and transmitted (RTO) straight through (STP)</b> to DLT, which is the client's counterparty.</td></tr>
+      <tr><td>9</td><td>DLT → X</td><td>DLT <b>collects all fees</b> from the client, including X's fee, and pays X's share out to X at the end of each month.</td></tr>
+      <tr><td>10</td><td>Max &amp; team → X</td><td><b>Operations service.</b> Max's team runs day-to-day operations for X under a service agreement (see Part 4).</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">The brand and tech partnership, explained</h3>
+    <p style="margin-top:0">This is what lets the client keep seeing the brand they know, for example Nexo, while the regulated service is provided by X and DLT. The brand supplies two things and X supplies one:</p>
+    <ul>
+      <li><b>Brand licence (brand → X).</b> X may present its MiFID offering under the partner's name, logo and look, for example on a subdomain such as <i>invest.nexo.com</i> or a section of the brand's app.</li>
+      <li><b>Frontend code licence (brand → X).</b> The brand has already built the user interface for these MiFID services. It licenses that code to X, and the code is <b>deployed on X's servers</b>, not on the brand's. The brand is a software and IP supplier here, not the operator of the service.</li>
+      <li><b>Operation (X).</b> X runs the frontend in production. That covers hosting, deployment, access control, logging and incident handling. Under the tied-agent structure, everything the client sees on that page is X's (and therefore DLT's) client communication.</li>
+    </ul>
+    <p><b>Why it is set up this way:</b> under German law the brand itself does not provide the regulated service. The client contracts with X and DLT, the infrastructure that touches the client belongs to X, and DLT stays responsible as the regulated broker. For the brand, the result looks like its own product, with no German entity, no licence and no regulatory headcount of its own. For X, the frontend comes ready-built, so X only has to operate it and doesn't need to develop a separate UI for each brand.</p>
+    <div class="callout warn">
+      <b>To confirm with counsel and DLT compliance before signing:</b>
+      <ul>
+        <li><b>Clear client disclosure.</b> Every branded page has to show plainly that the service is provided by X GmbH as tied agent of DLT Securities. The brand must never appear to be the provider.</li>
+        <li><b>One principal only.</b> A tied agent may act for a single regulated firm only. X therefore works exclusively under DLT for MiFID business.</li>
+        <li><b>Control of the frontend.</b> X and DLT need contractual control over the content, releases and changes of the frontend code, even though the brand writes it.</li>
+        <li><b>The 80% per-trade fee to brands.</b> This payment needs to be structured and documented as a licence fee for brand and technology, and disclosed in client cost information where required, so that it is not treated as an undisclosed inducement.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="flow">
+  <h2>2: Client journey, orders and money flows</h2>
+  <p class="desc">What happens when a client of, for example, Nexo wants to use a MiFID service.</p>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Entry.</b> The client goes to the brand's website or app and opens the MiFID section. That section is the licensed frontend running on X's servers.</li>
+      <li><b>Onboarding.</b> The client accepts the T&amp;Cs of <b>X GmbH</b> (tied agent) and <b>DLT Securities</b> (broker), and is onboarded as a client of both. KYC, appropriateness checks and other MiFID checks run under DLT's framework.</li>
+      <li><b>Order.</b> Each order is received by X and transmitted straight through (RTO, STP) to DLT. X makes no discretionary decisions and holds no client assets.</li>
+      <li><b>Execution and counterparty.</b> DLT is the client's counterparty and handles execution and settlement.</li>
+      <li><b>Fees.</b> DLT collects all fees from the client. That includes DLT's own fee and the fee X charges.</li>
+      <li><b>Month end.</b> DLT pays X the fees it collected on X's behalf. X then pays <b>80%</b> of those fees to the relevant brand and keeps 20%.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Monthly money flows for X</h3>
+    <table>
+      <tr><th>Flow</th><th>From → to</th><th>Type</th><th>Basis</th></tr>
+      <tr><td>Retainer</td><td>Each brand → X</td><td>Fixed</td><td>Monthly minimum for running the regulatory relationship</td></tr>
+      <tr><td>Umbrella fee</td><td>X → DLT</td><td>Fixed</td><td>Monthly minimum, lower than the brand retainers</td></tr>
+      <tr><td>X's client fees</td><td>Client → DLT → X</td><td>Variable</td><td>Charged per trade, collected by DLT, paid out to X monthly</td></tr>
+      <tr><td>Brand licence fee</td><td>X → brand</td><td>Variable</td><td>80% of the fees X charges on that brand's flow</td></tr>
+    </table>
+    <div class="callout ok"><b>What X keeps:</b> (sum of brand retainers − DLT minimum fee) + 20% of its variable client fees. <i>Illustration: if X charges €100 of fees on Nexo flow in a month, DLT collects the €100 and pays it to X, X pays €80 to Nexo and keeps €20.</i></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="revenue">
+  <h2>3: Potential revenues</h2>
+  <p class="desc">These are realistic figures, not an inflated venture-capital case. Variable fees depend on partners going live and on client adoption.</p>
+  <div class="card">
+    <table>
+      <tr><th>Item</th><th>Figure</th><th>Comment</th></tr>
+      <tr><td>Retainers from partners <b>already signed</b> with DLT</td><td class="num">~€250k / month</td><td>Signed today. This is the base the structure is built on.</td></tr>
+      <tr><td>Additional retainer pipeline (top of funnel)</td><td class="num">~€300k / month</td><td>Early stage, not yet weighted for probability</td></tr>
+      <tr><td><b>X revenue from retainers</b>, end of Q2 2027</td><td class="num">€40–50k / month</td><td>From signed deals only</td></tr>
+    </table>
+
+    <h3>Variable fees for X, Q3 2027 (monthly, on top of retainers)</h3>
+    <table>
+      <tr><th>Low case</th><th>Mid case</th><th>Best case</th></tr>
+      <tr><td class="num" style="text-align:center">€50k</td><td class="num" style="text-align:center">€75k</td><td class="num" style="text-align:center">€150k</td></tr>
+    </table>
+    <p style="font-size:.86rem;color:var(--muted);margin-bottom:0">With retainers included, X's total monthly revenue in Q3 2027 is roughly €90–125k (low case) to €190–200k (best case), before its own costs (see Part 4).</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="ops">
+  <h2>4: Operations of X</h2>
+  <div class="card">
+    <h3 style="margin-top:0">Team</h3>
+    <p style="margin-top:0">X needs a small team of its own. <b>People are hired only once brand contracts are signed</b>, so fixed costs follow revenue.</p>
+    <table>
+      <tr><th>Role</th><th>Headcount</th><th>Focus</th></tr>
+      <tr><td>Tech</td><td>1</td><td>Hosting and deployment of the brand frontends, integration with DLT</td></tr>
+      <tr><td>InfoSec</td><td>1</td><td>Information security, access management, DORA and IT-risk requirements under DLT's framework</td></tr>
+      <tr><td>Ops</td><td>1</td><td>Client operations, monthly fee reconciliation with DLT and the brands, reporting</td></tr>
+      <tr><td>Misc</td><td>1</td><td>Admin, finance and partner coordination</td></tr>
+    </table>
+
+    <h3>Support from DLT's side</h3>
+    <ul>
+      <li><b>Onboarding:</b> we fully support X through tied-agent registration and getting the first brands live quickly.</li>
+      <li><b>Day-to-day operations:</b> Max and team can run X's operations under a service agreement. X's management does not need to be involved in daily operations.</li>
+      <li><b>What X's management still owns:</b> X's managing directors are registered with BaFin through DLT, so they must be reliable and suitably qualified. They also stay formally responsible for X, including oversight of the service provider and signing off on key decisions. The time this takes is small, but it can't be delegated entirely.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Draft outline for discussion with the prospective owner/operator of X GmbH. Not legal advice. The regulatory points in Part 1 need confirmation by counsel and DLT compliance. Currency assumed EUR.
+</footer>
+
+</div>
+</body>
+</html>
